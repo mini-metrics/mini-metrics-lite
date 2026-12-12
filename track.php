@@ -111,7 +111,7 @@ try {
             $ch = curl_init($url);
             curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 2, CURLOPT_TIMEOUT => 3]);
             $response = curl_exec($ch);
-            curl_close($ch);
+            unset($ch); // frees the handle; curl_close() is deprecated since PHP 8.5
         } elseif (filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN)) {
             $response = @file_get_contents($url, false, stream_context_create(['http' => ['timeout' => 3]]));
         }

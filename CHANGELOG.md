@@ -2,6 +2,12 @@
 
 Mini Metrics Lite uses the same version numbers as the full version of Mini Metrics.
 
+## 1.1.1 (unreleased)
+
+- Ready for PHP 8.6: Lite runs on PHP 7.4 up to 8.6. Location lookups no longer write a deprecation notice to the server's error log on PHP 8.5 and newer.
+
+**Upgrading from 1.1.0:** replace `track.php` and `lite.php` (keep your `config.php`).
+
 ## 1.1.0 (unreleased)
 
 The first numbered release of Lite: a rewrite of the dashboard and tracking.
