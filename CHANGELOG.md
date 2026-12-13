@@ -2,9 +2,10 @@
 
 Mini Metrics Lite uses the same version numbers as the full version of Mini Metrics.
 
-## 1.1.1 (unreleased)
+## 1.2.0 (unreleased)
 
 - Ready for PHP 8.6: Lite runs on PHP 7.4 up to 8.6. Location lookups no longer write a deprecation notice to the server's error log on PHP 8.5 and newer.
+- Security: the visitor's address is taken from proxy headers only when they come from Cloudflare or from a proxy on your own server or private network. Before, any visitor could send a made-up address, to inflate your visitor count or trigger location lookups for other addresses.
 
 **Upgrading from 1.1.0:** replace `track.php` and `lite.php` (keep your `config.php`).
 

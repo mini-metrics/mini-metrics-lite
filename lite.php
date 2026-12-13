@@ -2,7 +2,7 @@
 // Mini Metrics Lite: shared setup for index.php and track.php.
 
 // Same version numbers as the full version of Mini Metrics
-define('LITE_VERSION', '1.1.1');
+define('LITE_VERSION', '1.2.0');
 
 if (!is_file(__DIR__ . '/config.php')) {
     error_log('[Mini Metrics Lite] config.php is missing');

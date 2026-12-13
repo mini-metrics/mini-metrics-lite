@@ -61,14 +61,39 @@ if (isset($data['referrer']) && is_string($data['referrer']) && preg_match('/^ht
 }
 
 // The visitor's IP, only to tell visitors apart; it is never stored.
-// Behind Cloudflare or a proxy the real address is in a header. A forged header can
-// only change the visitor count, so a valid address from the header is good enough here.
-$ip = '';
-foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR'] as $header) {
-    $candidate = trim(explode(',', (string) ($_SERVER[$header] ?? ''))[0]);
-    if (filter_var($candidate, FILTER_VALIDATE_IP)) {
-        $ip = $candidate;
-        break;
+// Anyone can send proxy headers, so they only count when a proxy really set
+// them: one on this server or private network (the last X-Forwarded-For
+// address), or Cloudflare (its published ranges, https://www.cloudflare.com/ips/).
+function liteInNet($ip, $net)
+{
+    list($base, $bits) = explode('/', $net);
+    $a = inet_pton($ip);
+    $b = inet_pton($base);
+    if ($a === false || $b === false || strlen($a) !== strlen($b)) {
+        return false;
+    }
+    $full = intdiv((int) $bits, 8);
+    $part = (int) $bits % 8;
+    return substr($a, 0, $full) === substr($b, 0, $full)
+        && ($part === 0 || (ord($a[$full]) >> (8 - $part)) === (ord($b[$full]) >> (8 - $part)));
+}
+
+$ip = (string) filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP);
+if ($ip !== '' && !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+    $hops = explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
+    $ip = (string) filter_var(trim(end($hops)), FILTER_VALIDATE_IP) ?: $ip;
+}
+$cloudflareIp = filter_var(trim((string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? '')), FILTER_VALIDATE_IP);
+if ($cloudflareIp) {
+    foreach (['173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18',
+              '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17',
+              '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+              '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32',
+              '2a06:98c0::/29', '2c0f:f248::/32'] as $net) {
+        if (liteInNet($ip, $net)) {
+            $ip = $cloudflareIp;
+            break;
+        }
     }
 }
 
